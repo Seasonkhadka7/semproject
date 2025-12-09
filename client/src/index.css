@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+.bg-custom-blue {
+    @apply bg-customBlue;
+    @apply bg-customeWhite;
+    @apply bg-customebrown;
+  }

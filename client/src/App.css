@@ -1,0 +1,244 @@
+.homePageWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    height: 100vh;
+}
+
+.formWrapper {
+    background: #282a36;
+    padding: 20px;
+    border-radius: 10px;
+    width: 400px;
+    max-width: 90%;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+}
+
+footer a {
+    color: #4aee88;
+}
+
+.inputGroup {
+    display: flex;
+    flex-direction: column;
+}
+
+.mainLabel {
+    margin-bottom: 20px;
+    margin-top: 0;
+}
+
+.homePageLogo {
+    height: 80px;
+    margin-bottom: 30px;
+}
+
+.inputBox {
+    padding: 10px;
+    border-radius: 5px;
+    outline: none;
+    border: none;
+    margin-bottom: 14px;
+    background: #eee;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.btn {
+    border: none;
+    padding: 10px;
+    border-radius: 5px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+}
+
+.joinBtn,
+.leaveBtn {
+    background: #4aed88;
+    width: 100px;
+    margin-left: auto;
+}
+
+.joinBtn:hover,
+.leaveBtn:hover {
+    background: #2b824c;
+}
+
+.createInfo {
+    margin: 0 auto;
+    margin-top: 20px;
+}
+
+.createNewBtn {
+    color: #4aed88;
+    text-decoration: none;
+    border-bottom: 1px solid #4aed88;
+    transition: all 0.3s ease-in-out;
+}
+
+.createNewBtn:hover,
+footer a:hover {
+    color: #368654;
+    border-color: #368654;
+}
+
+.mainWrap {
+    display: grid;
+    grid-template-columns: 230px 1fr;
+}
+
+.aside {
+    background: #1c1e29;
+    padding: 16px;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+}
+.asideInner {
+    flex: 1;
+}
+
+.clientsList {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.client {
+    display: flex;
+    align-items: center;
+    flex-direction: column;
+    font-weight: bold;
+}
+.userName {
+    margin-top: 10px;
+}
+
+.logo {
+    border-bottom: 1px solid #424242;
+    padding-bottom: 10px;
+}
+
+.logoImage {
+    height: 60px;
+}
+
+.leaveBtn {
+    width: 100%;
+    margin-top: 20px;
+}
+.CodeMirror {
+    min-height: calc(100vh - 20px);
+    font-size: 20px;
+    line-height: 1.6;
+    padding-top: 20px;
+}
+
+/* Shared auth styles */
+.auth-page {
+    background: #f7fafc; /* light gray */
+    min-height: 100vh;
+}
+.auth-card {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    padding: 24px;
+}
+.auth-title {
+    color: #0b5f54; /* teal-ish */
+    font-weight: 700;
+}
+.auth-subtitle {
+    color: #256d6a;
+}
+.auth-button {
+    background: #0b5f54;
+    color: #fff;
+}
+.auth-button:hover {
+    background: #094f45;
+}
+
+/* Admin button styles */
+.btn-edit {
+    background: transparent;
+    color: #0b5f54;
+    border: 1px solid #0b5f54;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn-edit:hover {
+    background: #ecf8f6;
+}
+.btn-delete {
+    background: #fff5f5;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn-delete:hover {
+    background: #fee2e2;
+}
+.btn-logout {
+    background: #dc2626; /* red-600 */
+    color: #fff;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+.btn-logout:hover {
+    background: #b91c1c; /* red-700 */
+}
+
+/* Password toggle styles: keep the icon inside the input and visible */
+.password-input {
+    position: relative;
+      width: 100%;
+    
+  padding-right: 40px; /* space for icon so text doesn’t overlap */
+  padding-left: 12px;
+  height: 40px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.password-toggle {
+     position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  cursor: pointer;
+
+  /* transparent background */
+  background: transparent;
+  border: none;
+
+  /* center icon */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+.password-toggle svg {
+     width: 18px;
+  height: 18px;
+  stroke: #555;
+}
+
+.passwordwrapper {
+  position: relative;
+  width: 100%;
+}
