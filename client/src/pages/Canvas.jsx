@@ -1,15 +1,7 @@
-
-// export default Canvas;
 import React, { useEffect, useLayoutEffect, useState } from "react";
 import rough from "roughjs/bundled/rough.esm";
 
 const generator = rough.generator();
-
-// NOTE:
-// Auto-conversion of freehand pencil paths to shapes caused confusing behaviour
-// for joined users; remove auto-detection (isStraightLine / isCircle) and
-// keep pencil paths as raw point arrays. This avoids accidental conversions
-// and ensures the same element object is broadcast to all participants.
 
 const Canvas = ({
   canvasRef,
@@ -20,9 +12,10 @@ const Canvas = ({
   tool,
   socket,
   setTextPosition,
+  setHistory, // Add this prop
 }) => {
   const [isDrawing, setIsDrawing] = useState(false);
-  
+  const CANVAS_BG_COLOR = "#FFFFFF"; // Match this to your canvas background
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -37,6 +30,10 @@ const Canvas = ({
     context.strokeStyle = color;
     context.lineWidth = 5;
     ctx.current = context;
+    
+    // Set canvas background color
+    context.fillStyle = CANVAS_BG_COLOR;
+    context.fillRect(0, 0, canvas.width, canvas.height);
   }, [canvasRef, ctx]);
 
   useEffect(() => {
@@ -50,6 +47,20 @@ const Canvas = ({
 
     if (tool === "text") {
       setTextPosition({ x: offsetX, y: offsetY });
+    } else if (tool === "eraser") {
+      // Eraser: use destination-out composite mode to actually erase
+      setElements((prevElements) => [
+        ...prevElements,
+        {
+          offsetX,
+          offsetY,
+          path: [[offsetX, offsetY]],
+          stroke: CANVAS_BG_COLOR,
+          id: Date.now() + "-" + Math.random().toString(36).slice(2, 9),
+          element: "eraser",
+        },
+      ]);
+      setIsDrawing(true);
     } else {
       if (tool === "pencil") {
         setElements((prevElements) => [
@@ -77,7 +88,9 @@ const Canvas = ({
     const roughCanvas = rough.canvas(canvasRef.current);
     
     if (ctx.current) {
-      ctx.current.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
+      // Clear and redraw background
+      ctx.current.fillStyle = CANVAS_BG_COLOR;
+      ctx.current.fillRect(0, 0, canvasRef.current.width, canvasRef.current.height);
     }
   
     elements.forEach((ele) => {
@@ -103,6 +116,24 @@ const Canvas = ({
           roughness: 0,
           strokeWidth: 5,
         });
+      } else if (ele.element === "eraser") {
+        // Draw eraser path with thicker white stroke to cover existing content
+        ctx.current.save();
+        ctx.current.strokeStyle = CANVAS_BG_COLOR;
+        ctx.current.lineWidth = 20; // Thicker for better erasing
+        ctx.current.lineCap = "round";
+        ctx.current.lineJoin = "round";
+        
+        ctx.current.beginPath();
+        ele.path.forEach((point, index) => {
+          if (index === 0) {
+            ctx.current.moveTo(point[0], point[1]);
+          } else {
+            ctx.current.lineTo(point[0], point[1]);
+          }
+        });
+        ctx.current.stroke();
+        ctx.current.restore();
       } else if (ele.element === "circle") {
         const { center, radius } = ele;
         roughCanvas.draw(
@@ -118,11 +149,7 @@ const Canvas = ({
         ctx.current.fillText(ele.text, ele.offsetX, ele.offsetY);
       }
     });
-  
-    // Do not emit full canvas state on every render - emission is handled
-    // on mouse up for the finalized element to avoid excessive network updates
   }, [elements, ctx, canvasRef, socket]);
-  
 
   const handleMouseMove = (e) => {
     if (!isDrawing) return;
@@ -140,6 +167,7 @@ const Canvas = ({
                 height: offsetY - ele.offsetY,
                 stroke: ele.stroke,
                 element: ele.element,
+                id: ele.id,
               }
             : ele
         )
@@ -155,11 +183,12 @@ const Canvas = ({
                 height: offsetY,
                 stroke: ele.stroke,
                 element: ele.element,
+                id: ele.id,
               }
             : ele
         )
       );
-    } else if (tool === "pencil") {
+    } else if (tool === "pencil" || tool === "eraser") {
       // Throttle/limit points to avoid zigzagging and excessive updates
       setElements((prevElements) => {
         const last = prevElements[prevElements.length - 1];
@@ -176,7 +205,7 @@ const Canvas = ({
                 offsetX: ele.offsetX,
                 offsetY: ele.offsetY,
                 path: [...ele.path, [offsetX, offsetY]],
-                stroke: ele.stroke,
+                stroke: tool === "eraser" ? CANVAS_BG_COLOR : ele.stroke,
                 element: ele.element,
                 id: ele.id,
               }
@@ -187,16 +216,9 @@ const Canvas = ({
   };
 
   const handleMouseUp = () => {
-    if (tool === "pencil") {
-      const lastElement = elements[elements.length - 1];
-  
-      // Keep pencil elements as raw paths - shape conversion removed.
-    }
-  
     setIsDrawing(false);
 
     // Emit the finalized element to other users
-    // (Don't emit intermediate drawing to avoid zigzagging on remote clients)
     const lastEle = elements[elements.length - 1];
     if (socket && lastEle) {
       console.log("Emitting drawing element:", lastEle);
@@ -207,7 +229,7 @@ const Canvas = ({
   return (
     <div
       className="w-[80vw] md:w-[80vw] border border-black mx-auto mt-3 overflow-hidden"
-      style={{ height: "500px" }}
+      style={{ height: "500px", backgroundColor: CANVAS_BG_COLOR }}
       onMouseDown={handleMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -218,4 +240,3 @@ const Canvas = ({
 };
 
 export default Canvas;
-

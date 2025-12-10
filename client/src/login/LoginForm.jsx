@@ -105,7 +105,7 @@ const LoginForm = () => {
                     value={loginData.password}
                     onChange={handleChange}
                     placeholder='Enter Your Password'
-                    className="inputBox password-input mt-5"
+                    className="inputBox password-input mt-2"
                   />
                 
                   <button

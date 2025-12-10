@@ -24,6 +24,18 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
     });
   }, [socket, setUsers, setUserNo]);
 
+  // Listen for canvas updates from server (undo/redo sync)
+  useEffect(() => {
+    socket.on("updateCanvas", (updatedElements) => {
+      setElements(updatedElements);
+      // Don't clear history on server updates - only clear on new drawing actions
+    });
+
+    return () => {
+      socket.off("updateCanvas");
+    };
+  }, [socket, setElements]);
+
   const clearCanvas = () => {
     const canvas = canvasRef.current;
     const context = canvas.getContext("2d");
@@ -33,31 +45,38 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
     const emptyElements = [];
     setElements(emptyElements);
     socket.emit("drawing", emptyElements);
+    setHistory([]); // Clear history on canvas clear
     console.log("Canvas cleared and broadcasted");
   };
 
   const undo = () => {
-    if (elements.length > 0) {
-      setHistory((prevHistory) => [
-        ...prevHistory,
-        elements[elements.length - 1],
-      ]);
-      setElements((prevElements) =>
-        prevElements.filter((ele, index) => index !== elements.length - 1)
-      );
-    }
+    if (elements.length === 0) return;
+
+    const lastElement = elements[elements.length - 1];
+    
+    // Add to local history
+    setHistory((prevHistory) => [...prevHistory, lastElement]);
+    
+    // Update local state immediately
+    setElements((prevElements) => prevElements.slice(0, -1));
+    
+    // Emit undo to server
+    socket.emit("undo");
   };
 
   const redo = () => {
-    if (history.length > 0) {
-      setElements((prevElements) => [
-        ...prevElements,
-        history[history.length - 1],
-      ]);
-      setHistory((prevHistory) =>
-        prevHistory.filter((ele, index) => index !== history.length - 1)
-      );
-    }
+    if (history.length === 0) return;
+
+    const elementToRestore = history[history.length - 1];
+    
+    // Remove from local history
+    setHistory((prevHistory) => prevHistory.slice(0, -1));
+    
+    // Update local state immediately
+    setElements((prevElements) => [...prevElements, elementToRestore]);
+    
+    // Emit redo to server with the element to restore
+    socket.emit("redo", elementToRestore);
   };
 
   const handleTextInput = (e) => {
@@ -68,12 +87,21 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
 
   const handleTextSubmit = () => {
     if (textInput && textPosition) {
-      const newEle = { element: "text", text: textInput, offsetX: textPosition.x, offsetY: textPosition.y, stroke: color };
+      const newEle = { 
+        id: Math.random().toString(36).slice(2) + Date.now(),
+        element: "text", 
+        text: textInput, 
+        offsetX: textPosition.x, 
+        offsetY: textPosition.y, 
+        stroke: color 
+      };
       setElements((prevElements) => [...prevElements, newEle]);
       // Broadcast this new element so other users see it
       socket.emit("drawing", newEle);
       setTextInput("");
       setTextPosition(null);
+      // Clear redo history on new action
+      setHistory([]);
     }
   };
 
@@ -108,7 +136,7 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
         </div>
 
         <div className="flex justify-center space-x-4">
-          {["pencil", "line", "rect", "text"].map((toolType) => (
+          {["pencil", "line", "rect", "eraser", "text"].map((toolType) => (
             <div key={toolType} className="flex items-center">
               <input
                 className="mr-2"
@@ -148,22 +176,33 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
         )}
 
         <div className="flex flex-wrap justify-center space-x-2">
-          <button
+          <button 
             type="button"
-            className={`btn ${elements.length === 0 ? "bg-gray-400 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-700"} text-white px-4 py-2 rounded transition`}
+            className="
+              bg-emerald-600 hover:bg-emerald-700 
+              disabled:bg-red-400 disabled:cursor-not-allowed 
+              text-white px-4 py-2 rounded transition
+            "
             disabled={elements.length === 0}
             onClick={undo}
           >
             Undo
           </button>
+
           <button
             type="button"
-            className={`btn ${history.length < 1 ? "bg-gray-400 cursor-not-allowed" : "bg-emerald-600 hover:bg-emerald-700"} text-white px-4 py-2 rounded transition`}
+            className="
+              btn 
+              bg-emerald-600 hover:bg-emerald-700 
+              disabled:bg-red-400 disabled:cursor-not-allowed 
+              text-white px-4 py-2 rounded transition
+            "
             disabled={history.length < 1}
             onClick={redo}
           >
             Redo
           </button>
+          
           <button
             type="button"
             className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition"
@@ -171,10 +210,11 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
           >
             Clear Canvas
           </button>
+          
           <button
             type="button"
             className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded transition"
-            onClick={saveCanvas} // Save button
+            onClick={saveCanvas}
           >
             Save Canvas
           </button>
@@ -191,9 +231,11 @@ const Room = ({ userNo, socket, setUsers, setUserNo, elements, setElements }) =>
           socket={socket}
           tool={tool}
           setTextPosition={setTextPosition}
+          setHistory={setHistory}
         />
       </div>
     </div>
   );
 };
+
 export default Room;

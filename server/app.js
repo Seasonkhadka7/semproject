@@ -103,6 +103,24 @@ io.on("connection", (socket) => {
         socket.broadcast.to(userRoom).emit("canvasImage", data);
     });
 
+    // Handle undo action
+    socket.on("undo", () => {
+        if (roomData[userRoom] && roomData[userRoom].canvasHistory.length > 0) {
+            roomData[userRoom].canvasHistory.pop();
+            // Broadcast the updated canvas state to all users including sender
+            io.to(userRoom).emit("updateCanvas", roomData[userRoom].canvasHistory);
+        }
+    });
+
+    // Handle redo action
+    socket.on("redo", (element) => {
+        if (roomData[userRoom] && element) {
+            roomData[userRoom].canvasHistory.push(element);
+            // Broadcast the updated canvas state to all users including sender
+            io.to(userRoom).emit("updateCanvas", roomData[userRoom].canvasHistory);
+        }
+    });
+
     socket.on("message", (data) => {
         const { message } = data;
         const user = getUserById(socket.id);
@@ -132,7 +150,8 @@ io.on("connection", (socket) => {
             // so that rejoining users see the same canvas/chat history
         }
     });
-  });
+});
+
 app.use('/ping', (req, res) => {
     res.send('/pong');
 });

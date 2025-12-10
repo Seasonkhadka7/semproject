@@ -3,6 +3,7 @@ import axiosInstance from '../http/axiosInstance';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { logout } from '../redux/slices/authSlice';
+import 'bootstrap/dist/css/bootstrap.min.css';
 
 const Admin = () => {
   const [users, setUsers] = useState([]);
@@ -66,7 +67,10 @@ const Admin = () => {
       {loading ? (
         <div>Loading users…</div>
       ) : (
-        <table className="min-w-full border">
+        <div className='w-full overflow-x-auto'>
+
+        
+        <table className="min-w-full table table-hover">
           <thead>
             <tr>
               <th className="border px-2">Name</th>
@@ -87,7 +91,9 @@ const Admin = () => {
             ))}
           </tbody>
         </table>
+        </div>
       )}
+     
     </div>
   );
 };

@@ -12,7 +12,7 @@ const cookieOptions={
   secure:true
 }
 const signup = async (req, res, next) => {
-  const { username, email,password } = req.body;
+  const { username , email,password } = req.body;
 
   const registerSchema = Joi.object({
     username: Joi.string().min(5).max(50).trim().required(),
